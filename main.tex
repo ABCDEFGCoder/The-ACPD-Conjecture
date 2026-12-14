@@ -1,0 +1,677 @@
+% Editorial reconstruction based on the supplied ACPD.pdf.
+% This is newly written exposition of the supplied mathematical argument,
+% not a recovery of the original TeX. Confirm authorship and AI disclosure
+% with the contributors before submission. Compile with pdfLaTeX twice.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\D}{\mathcal D}
+\newcommand{\sq}{\mathbin{\square}}
+\newcommand{\av}{\overline d}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\newcommand{\card}[1]{\left|#1\right|}
+\DeclareMathOperator{\Var}{Var}
+\allowdisplaybreaks[2]
+\title{\textbf{Asymptotically Optimal Domination in Cartesian Products and Radius-One Covering Codes over Arbitrary Alphabets}}
+\author{Xuda Ye \and Zixuan Ye \and GPT-6.3 Astra}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We establish a uniform sphere-covering asymptotic for Cartesian products of finite graphs of bounded factor degree. The central difficulty is to exploit the average, rather than the minimum, number of available coordinate changes. We overcome this by iteratively compressing redundant neighbourhood labels: finite-field incidence geometry organizes potential changes, two random hypergraph matchings allocate labels, and a bounded expected dependency argument ensures that the allocation is stable under a single-coordinate move. In particular, we obtain asymptotically optimal radius-one covering codes over every finite alphabet, including non-prime-power alphabets, thereby answering the covering part of a problem posed by Solov'eva in 2009. The conclusion is uniform in the alphabet size and extends to mixed alphabets. We also treat connected domination, quantify the extremal effects of growing factor degrees, and give a neighbourhood-expansion criterion for the validity of the asymptotic formula.
+\end{abstract}
+
+\section{Introduction}
+\subsection{Domination at the scale of a mean neighbourhood}
+A radius-one cover of a Cartesian product is a collection of words such that every word is either selected or can be made selected by one admissible change of letter. The admissible changes may depend on the letter itself. This distinction is immaterial for the Hamming graph, but already substantial for the three-vertex path: a letter at the middle vertex has two possible changes, whereas a letter at either end has only one. Thus a code based on a fixed set of coordinate directions does not automatically exploit the available neighbourhood volume.
+
+All graphs below are finite, simple and have at least one vertex. Write $v(G)=|V(G)|$, $d_G(x)=|N_G(x)|$, and $\av(G)=\E_x d_G(x)$, where vertex expectations are uniform. The minimum cardinality of a set meeting every closed neighbourhood is denoted by $\gamma(G)$. For a specified list $G_1,\ldots,G_n$, put
+\[
+ H=G_1\sq\cdots\sq G_n,\qquad
+ \Lambda=\sum_i\av(G_i),\qquad t_H=1+\Lambda,\qquad
+ g(H)=\frac{\gamma(H)}{v(H)},\qquad \D(H)=t_Hg(H).
+\]
+The degree of a product vertex is the sum of its letter degrees. In particular, $t_H$ is the mean closed-neighbourhood size. For regular graphs the inequality $\D(H)\ge1$ is immediate by counting; for irregular graphs the possibility of choosing unusually high-degree centres makes even this lower bound nontrivial.
+
+\begin{conjecture}[Asymptotic Cartesian power domination (ACPD)]\label{conj:acpd}
+For each fixed connected graph $G$ with at least two vertices,
+\[
+ \frac{(1+n\av(G))\gamma(G^{\square n})}{v(G)^n}\longrightarrow1.
+\]
+\end{conjecture}
+We prove a uniform product theorem in which the factors need not be identical, connected, or bounded in order.
+\begin{theorem}[Uniform Cartesian-product domination]\label{thm:main}
+For every $\Delta\ge1$ and $\epsilon>0$ there is $L=L(\Delta,\epsilon)$ such that, whenever $\max_i\Delta(G_i)\le\Delta$ and $\Lambda\ge L$,
+\[
+ |\D(H)-1|<\epsilon.
+\]
+Equivalently, $\gamma(H)\sim v(H)/(1+\Lambda)$ uniformly over all such lists.
+\end{theorem}
+\begin{corollary}\label{cor:fixed}
+Conjecture~\ref{conj:acpd} holds. More generally, for every fixed graph with an edge,
+\[
+ \gamma(G^{\square n})\sim\frac{v(G)^{n+1}}{2n|E(G)|}.
+\]
+For edgeless graphs the normalized quantity is identically one. For paths of arbitrary orders $m_i\ge2$, uniformly as $n\to\infty$,
+\[
+ \gamma(P_{m_1}\sq\cdots\sq P_{m_n})\sim
+ \frac{\prod_i m_i}{1+2\sum_i(1-1/m_i)}.
+\]
+In particular, $\gamma(P_3^{\square n})\sim3^{n+1}/(4n)$.
+\end{corollary}
+
+\subsection{A covering-code problem from 2009}
+Let $K_q(n,1)$ denote the least size of a radius-one covering code in $[q]^n$ with its Hamming metric. A Hamming ball of radius one has $1+n(q-1)$ words. Its covering density is therefore
+\[
+ \rho_q(n)=\frac{(1+n(q-1))K_q(n,1)}{q^n}\ge1.
+\]
+Hamming's perfect binary codes achieve equality at lengths $2^j-1$ \cite{Hamming}. The prime-power-alphabet asymptotic for all lengths is due to Kabatiansky and Panchenko \cite[Theorem 6]{KP}. Their result illustrates the difference between constructing exact codes at exceptional lengths and obtaining asymptotically optimal covers at every sufficiently large length.
+
+For alphabets which are not prime powers, Solov'eva's contribution to the 2009 Stockholm meeting on perfect codes explicitly raised the problem of the best asymptotic packing and covering densities for unit Hamming balls \cite[p.~12, Section~1, Problem~1]{Soloveva}. The covering part is answered by our graph-product theorem, since the Hamming graph is exactly $K_q^{\square n}$. In fact a stronger, uniform result holds.
+\begin{theorem}[Arbitrary and mixed alphabets]\label{thm:codes}
+Let $q_1,\ldots,q_n$ be positive integers and set
+\[
+ t=1+\sum_i(q_i-1),\qquad D=\max_i(q_i-1).
+\]
+If $D/t\to0$ along a sequence of such products, then the smallest radius-one covering code in $\prod_i[q_i]$ has size
+\[
+ (1+o(1))\frac{\prod_i q_i}{t}.
+\]
+In particular,
+\[
+ \lim_{n\to\infty}\sup_{q\ge2}\bigl(\rho_q(n)-1\bigr)=0.
+\]
+\end{theorem}
+This is an assertion about covers, not packings of disjoint balls or the existence of finite perfect codes. In particular, it settles the covering question for each fixed non-prime-power alphabet. Mixed perfect codes are related to partitions of finite groups and vector spaces \cite{Lindstrom,Etzion}; no such algebraic structure is assumed on the alphabets in Theorem~\ref{thm:codes}.
+
+For context, uniformity for large equal alphabets can also be recovered from earlier constructions once the fixed-alphabet case is known. If $p$ is a fixed prime power and $b=\lfloor q/p\rfloor\ge1$, a $p$-ary covering code lifts to an alphabet of size $pb$ by attaching a coordinate in $\Z/b\Z$ and requiring the sum of the extra coordinates to vanish. A single change can meet both requirements. This is the alphabet-enlargement principle of Blokhuis and Lam \cite{BL}. Pulling back by a surjection from $[q]$ onto $[pb]$, and averaging a permutation of the target alphabet independently in each coordinate, gives
+\[
+ 1\le\rho_q(n)\le\frac{1+n(q-1)}{b(1+n(p-1))}\rho_p(n).
+\]
+First letting $n,q\to\infty$ and then $p\to\infty$ yields density one. The mixed-alphabet theorem below is obtained directly from the product method.
+
+\subsection{Prior graph-product results and further conclusions}
+Exact domination formulae for two-dimensional grids and certain products of cycles are known \cite{Goncalves,KS}. Domatic and total domatic colourings of graph products \cite{FR}, and coupon colourings \cite{CKTV}, are especially relevant to the neighbourhood-labelling perspective. We use a weaker averaged condition than a total domatic partition, allowing some colours to be missing at some vertices. This permits a uniform argument even for irregular factors. Recursive repairs of partially covered word spaces appear in covering-code work of Krivelevich, Sudakov and Vu \cite{KSV} and Shapiro \cite{Shapiro}. The novelty here lies in constructing the initial almost-full neighbourhood labelling for general factors rather than in the idea of repairing a residual set alone.
+
+We also obtain the asymptotic equality of connected and ordinary domination numbers for connected products with uniformly bounded factor degrees, extending the hypercube phenomenon in \cite{Griggs}. Beyond bounded degrees, write
+\[
+ E_2(H)=\sum_i\E_{x_i}d_{G_i}(x_i)^2.
+\]
+This quantity depends on the designated factors, not merely the product graph. We shall establish the following two results in the latter part of the paper.
+\begin{theorem}[Extremal normalized domination]\label{thm:extreme}
+For a positive rational $\Lambda$ let $\mathcal C(\Lambda,D)$ consist of lists of total mean degree $\Lambda$ and maximum factor degree at most the integer $D\ge1$. Let $\mathcal M(\Lambda,R)$ consist of lists of the same total mean with $E_2(H)\le R\Lambda$, where $R\ge1$. Set $t=1+\Lambda$ and
+\[
+ U(\Lambda,R)=1+t e^{-\Lambda/R},\qquad
+ f(s)=\begin{cases}1-s/4,&0\le s\le2,\\1/s,&s>2.\end{cases}
+\]
+As $\Lambda\to\infty$ through the positive rationals,
+\begin{align*}
+ \sup_{\mathcal C(\Lambda,D)}\D(H)&\sim U(\Lambda,D),\\
+ \sup_{\mathcal M(\Lambda,R)}\D(H)&\sim U(\Lambda,R),\\
+ \inf_{\mathcal M(\Lambda,R)}\D(H)&\sim f(R-1).
+\end{align*}
+All three equivalences are relative and uniform in the indicated parameters.
+\end{theorem}
+For $r>0$, let $a_i(r)=v(G_i)^{-1}\max_{S\subseteq V(G_i)}(|N_{G_i}(S)|-r|S|)$, where $N_{G_i}(S)$ is the union of the open neighbourhoods of $S$, and put $A_H(r)=\sum_i a_i(r)$.
+\begin{theorem}[Expansion criterion]\label{thm:criterion}
+Along any sequence of products with $\Lambda>0$ satisfying
+\[
+ \frac{\Lambda^2}{E_2(H)}-\log(1+\Lambda)\longrightarrow+\infty,
+\]
+one has $\D(H)\to1$ if and only if $A_H((1+\delta)t_H)\to0$ for every fixed $\delta>0$.
+\end{theorem}
+
+\subsection{Architecture of the proof}
+The main obstruction is not the lack of locally available changes but the inability to assign globally consistent labels to these changes at critical density. We start far from critical density, where random labels are nearly collision-free. We then combine a fixed number of blocks and reduce the label capacity by a fraction $h$, while losing at most $\sigma h$ times the original capacity. Crucially, $\sigma$ can be arbitrarily small, and the number of blocks is independent of the secondary alphabet size. Iteration converts this marginal improvement into a near-full labelling. The compression uses two matchings with complementary roles: one handles ordinary arrivals, the other reuses label capacity by exploiting actions deliberately excluded from the count. A random greedy procedure with bounded expected information dependence reconciles the fact that the available actions change with the input vertex. The final covering argument recursively reserves a small portion of the coordinates to repair missing labels. Thus the proof does not require a perfect code at any intermediate stage.
+
+\section{Neighbourhood labels and a compression principle}\label{sec:labels}
+For any labelling $C:V(G)\to[q]$, let
+\[
+ U_C(x)=\{C(y):y\sim x\},\quad u(C)=\E_x|U_C(x)|,\quad e(C)=q-u(C).
+\]
+A random label class has expected relative size $1/q$ and the expected proportion of vertices having no neighbour of that label is $e(C)/q$. No proper-colouring condition is imposed.
+
+Fix a field $\F$ of order $Q$, where $Q$ is a power of two, and put $T=Q-1$. For labels $P:V(G)\to\F$ and $L:V(G)\to[q]$ define
+\[
+ V_d(x)=\{L(y):y\sim x,\ P(y)-P(x)=d\},\qquad
+ u^*(P,L)=\E_x\sum_{d\in\F^\times}|V_d(x)|.
+\]
+We have $u^*\le \min(Tq,u((P,L)))$ and $u((P,L))\le\av(G)$. Restricting to nonzero first-label changes allows independent permutations of the second alphabet at the two ends of an action.
+\begin{lemma}[Initial redundant labelling]\label{lem:initial}
+If $b$ is a positive integer, $b\le\av(G)\le2b$ and $\E d_G^2\le6b^2$, then some labelling in $\F\times[b]$ satisfies $u^*\ge(1-5/Q)b$.
+\end{lemma}
+\begin{proof}
+Choose independent uniform pairs at all vertices. At a vertex of degree $k$ the expected loss from neighbours with unchanged first label is $k/Q$. The loss due to repeated joint labels is at most the number of equal unordered pairs, of mean $\binom{k}{2}/(Qb)$. The average retained count is consequently at least $\av(G)-\av(G)/Q-\E d_G^2/(2Qb)\ge(1-5/Q)b$.
+\end{proof}
+\begin{lemma}[Low-loss compression]\label{lem:compress}
+Fix $\F$, $\sigma>0$ and $0<\beta<1$. There are positive integers $J,J'$ and $0<h<1$, with $J'\le(1-h)J$, such that for every positive integer $q$ and $0<\tau\le1-\beta$ the following holds. If each of $J$ graphs has labels in $\F\times[q]$ satisfying $u^*\ge\tau Tq$, their Cartesian product has labels in $\F\times[J'q]$ satisfying
+\[
+ u^*\ge(\tau-\sigma h)JTq.
+\]
+\end{lemma}
+The lemma will be proved in Sections~\ref{sec:matching}--\ref{sec:realize}. Its uniformity in $q$ is what permits iteration; a compression result whose required block size depends on the alphabet being compressed would not give the following conclusion by the same argument.
+\begin{proposition}[Near-full neighbourhood labels]\label{prop:labels}
+For each $0<\eta<1/4$ there is an integer $N$ such that, for any integer $b\ge1$, a product of any $N$ graphs obeying the hypotheses of Lemma~\ref{lem:initial} admits a labelling $C$ with $q_C\le(1+\eta)Nb$ and $u(C)\ge(1-2\eta)Nb$.
+\end{proposition}
+\begin{proof}
+Choose $Q\ge8/\eta$, set $a=1-2\eta$, $\sigma=\eta/T$, and use Lemma~\ref{lem:compress} with $\beta=\eta$. Consider the property of a pair $(n,l)$ that every product of $n$ of the prescribed graphs has labels in $\F\times[lb]$ of count at least $(an+\sigma Tl)b$, uniformly in $b$. It holds at $(1,1)$ by Lemma~\ref{lem:initial}. If $Tl>n$, take $\tau=an/(Tl)+\sigma\le1-\eta$. Compressing $J$ groups gives the property at $(Jn,J'l)$ because
+\[
+ (\tau-\sigma h)JTlb=(aJn+\sigma T(1-h)Jl)b\ge(aJn+\sigma TJ'l)b.
+\]
+At each iteration $Tl/n$ is multiplied by at most $1-h$. After finitely many iterations it is at most one. At the resulting pair $(N,l)$, the joint label has size $Qlb\le(1+1/T)Nb\le(1+\eta)Nb$ and count at least $aNb$.
+\end{proof}
+
+\section{A stable random matching procedure}\label{sec:matching}
+We need not only a large hypergraph matching but a rule for selecting it which can be coupled across different eligibility tables. The almost-perfect matching theory of Pippenger (see \cite[Theorem 1.1]{AY}) motivates the first assertion below. We include a direct finite-time argument for the linear hypergraphs used here, as the second assertion concerns the information used by this particular rule.
+
+Suppose a $k$-uniform linear hypergraph has at most $BN$ vertices, maximum potential degree $BM$, and a fixed list of $\Pi=BNM$ potential edge positions, each edge occurring once and unused positions being empty. Here $N\ge M\ge1$ and $B,k$ are fixed positive integers. A random initial specification declares vertices live and edges eligible, every eligible edge consisting of live vertices. Independently offer a uniform position of the list repeatedly, with replacement. Accept an eligible edge if none of its vertices has yet been removed, and remove all its vertices. The accepted edges are a matching. Let $V_j$ denote the live vertices after $j$ offers and $d_j(v)$ the remaining active degree.
+\begin{lemma}[Large matching from mean-square regularity]\label{lem:match}
+Fix $0<c\le B$, $C_0\ge0$ and $\xi>0$. If
+\[
+ \E\sum_{v\in V_0}(d_0(v)-cM)^2\le C_0NM,
+\]
+then there are integers $s,M_0$, depending only on the fixed parameters, such that $\E|V_{sN}|\le\xi N$ whenever $M\ge M_0$.
+\end{lemma}
+\begin{proof}
+Let $D_0=cM$, $u_j=(k-1)D_j^2/\Pi$ and $D_{j+1}=D_j-u_j$. For sufficiently large $M$, $0<D_j\le cM$ and reciprocal differences give
+\[
+ D_j/\Pi\ge\frac{1}{BN/c+2(k-1)j}.
+\]
+Condition on the past at time $j$. Write $D=D_j$, $u=u_j$, $x_v=d_j(v)-D$, and let $B_v$ be the other vertices sharing an active edge with $v$. Linearity implies $|B_v|=(k-1)d_j(v)$ and membership in these sets is symmetric. Let $H_v$ count vertices of $B_v$ removed at the next offer. For a surviving $v$, its degree drops by exactly $H_v$; in all cases $0\le H_v\le k$ and
+\[
+ \Pi\E_jH_v=\sum_{w\in B_v}d_j(w),\qquad
+ \Pi(u-\E_jH_v)=-(k-1)Dx_v-\sum_{w\in B_v}x_w.
+\]
+Put $Z_j=\sum_{v\in V_j}x_v^2$. Expanding the new squares, including those of removed vertices as a nonnegative upper bound, yields
+\[
+ \E_j Z_{j+1}\le Z_j+2\sum_v x_v(u-\E_jH_v)+\sum_v\E_j(u-H_v)^2.
+\]
+The diagonal part of the middle sum is nonpositive. For the remaining part use $-2x_vx_w\le x_v^2+x_w^2$ and symmetry, obtaining an upper bound $2(k-1)BMZ_j/\Pi$. Also $\Pi\E_j H_v^2\le k|B_v|BM=O(M^2)$ and $\Pi u^2=O(M^4/\Pi)=O(M^2)$. The last sum is $O(M)$. Iteration for $j\le sN$, with $s$ fixed, gives $\E Z_j=O_s(NM)$.
+
+Writing $v_j=\E|V_j|$, the expected number removed in one offer is $\Pi^{-1}\E\sum_{v\in V_j}d_j(v)$. Cauchy--Schwarz bounds this below by $D_jv_j/\Pi-O_s(M^{-1/2})$. Since $v_j$ is decreasing, summation gives
+\[
+ v_{sN}\int_0^s\frac{dy}{B/c+2(k-1)y}\le BN+O_s(NM^{-1/2}).
+\]
+The integral is unbounded as $s\to\infty$ (also for $k=1$). First fix $s$ making it greater than $(B+1)/\xi$, then increase $M$ to absorb the error.
+\end{proof}
+\begin{lemma}[Bounded dependency]\label{lem:dependency}
+Suppose eligibility of each potential edge depends on at most $a$ specified blocks of a table, with the block indices fixed by the other initial data before reading the table. Couple all tables using the same offers. For a fixed vertex $v$, the accepted edge through $v$ (or its absence) after $sN$ offers is determined by a set $\mathcal Q(v)$ of blocks independent of the table itself, and
+\[
+ \E|\mathcal Q(v)|\le a\sum_{l\ge1}\frac{s^l k^{l-1}}{l!}.
+\]
+The expectation may be taken conditionally on the other initial data.
+\end{lemma}
+\begin{proof}
+Inspect every offered edge containing $v$, and recursively every earlier offer meeting an already inspected edge. Their block lists determine all acceptance decisions in chronological order. Every inspected offer is reached by a chain of strictly decreasing offer times, beginning at an edge through $v$. For any $l$ prescribed times the probability of such a chain is at most $N^{-1}(k/N)^{l-1}$ by the potential degree bound and independence of offers. There are at most $(sN)^l/l!$ choices of times. Summing over chains and charging $a$ blocks per terminal offer proves the assertion. The factorial, coming from time ordering, is the reason that the dependency bound is independent of the total number of blocks.
+\end{proof}
+We will repeatedly verify the hypothesis of Lemma~\ref{lem:match} by the following observation. Conditional on a vertex being initially live, suppose its degree is a sum of $O(M)$ indicators, of which $O(1)$ may be discarded, and the remaining sum has mean $cM+O(1)$ and pairwise covariance zero except for $O(1)$ other indicators per summand. Its conditional mean-square deviation from $cM$ is $O(M)$, by the variance expansion. An exceptional family of $O(N/M)$ vertices, with degrees $O(M)$, contributes only $O(NM)$ in total.
+
+\section{Finite-field incidence geometry}\label{sec:geometry}
+Fix a power $m=Q^{\ell_0}>1$. Let $\mathbb R_0$ be an extension field of $\F$ of order $M=Q^e$, with $e>\ell_0$, and let $K\subseteq\mathbb R_0$ be an $\ell_0$-dimensional $\F$-subspace. Choose $\zeta\notin K$. The elements of $K$ index rows; a direction $a=(i,d)$ belongs to $\mathcal A=K\times\F^\times$ and has slope $\lambda_a=i+\zeta d$. These $r=mT$ slopes are distinct. Use $U=\Z/q\Z$, $Z=(\mathbb R_0^2)^K$ and the additive state space
+\[
+ \Omega=K\times Z\times U^K,\qquad Y=(h,z,c),\qquad N=|\Omega|,\quad N_0=|K\times Z|.
+\]
+For $a=(i,d)$ define $A_ax\in Z$ by placing $(x,\lambda_ax)$ in row $i$ and zero in every other row. An action $(a,x,s)$, with $x\in\mathbb R_0$, $s\in U$, translates a state by
+\[
+ \Delta_a(x,s)=(id,A_ax,se_i),
+\]
+where $e_i$ specifies the short coordinate in row $i$. The actions are indexed separately even if translations coincide. Associate the action to block $\nu=(i,x/d)$. Thus there are $J=mM$ blocks, each with $Tq$ actions, and $rMq=JTq$ actions in total.
+
+For $z=((u_i,v_i))_{i\in K}$ define $Sz=\sum_i u_i$ and $Bz=\sum_i v_i$. Let
+\[
+ \ell_a(z)=z+A_a\mathbb R_0,\qquad C_a(z)=z-A_aSz,\qquad f_a(z)=Bz-\lambda_a Sz.
+\]
+The first is a line; the second is its intersection with $\ker S$; the third is the $B$-value of that intersection. For directions $a,b$ in distinct rows and $w\in\mathbb R_0$ put
+\[
+ x_b=\frac{w-f_a(z)}{\lambda_b-\lambda_a},\qquad C_{ab}(z,w)=C_a(z+A_bx_b).
+\]
+\begin{lemma}[Incidence facts]\label{lem:incidence}
+Each line has $M$ points and distinct directions intersect in at most one point. The point $C_{ab}(z,w)$ is the unique point of $z+A_a\mathbb R_0+A_b\mathbb R_0$ with $S$-value zero and $B$-value $w$, hence $C_{ab}=C_{ba}$ and it is constant on that affine plane. If $g\ne a$, the functions $x\mapsto C_a(z+A_gx)$ and $x\mapsto f_a(z+A_gx)$ are injective. If $g\notin\{a,b\}$, then $x\mapsto C_{ab}(z+A_gx,w)$ is injective.
+\end{lemma}
+\begin{proof}
+The identities $SA_ax=x$, $BA_ax=\lambda_ax$ show that two distinct directional subspaces meet only at zero. Moreover
+\[
+ f_a(z+A_gx)=f_a(z)+(\lambda_g-\lambda_a)x.
+\]
+Solving the two linear equations for a point in the affine plane gives precisely the displayed expression for $C_{ab}$. For the final injectivity, equality would imply that $A_g(x-x')$ belongs to the sum of the two directional subspaces. Since these occupy distinct rows, the intersection with the subspace of $g$ is zero, whether $g$ uses one of their rows or a different one.
+\end{proof}
+Call $(z,w)$ regular if $Sz\ne0$ and $w\ne f_g(z)$ for every $g\in\mathcal A$. At a regular pair all $C_a(z)$ and $C_{ab}(z,w)$ (one per unordered distinct-row pair) are different: their differences from $z$ have respectively one and two nonzero row components, and each such component identifies its direction. Both $Sz$ and $f_g(z)$ are uniform for uniform $z$. When $Sz\ne0$, at most $r$ targets $w$ are irregular. On an $a$-line with fixed $w\ne f_a(z)$, at most $r$ points are irregular, since $S$ vanishes once and each $f_g$, $g\ne a$, takes the value $w$ once. These facts provide both independence of marks and a uniform bound on the exceptional configurations.
+
+\section{Allocating compressed labels by two matchings}\label{sec:allocate}
+Fix $0<p,\beta<1$, and write
+\[
+ \rho=\frac1{1+(m-1)p\beta},\qquad \alpha=1-\rho=(m-1)\rho p\beta.
+\]
+Choose $W_0\subseteq W\subseteq\mathbb R_0$ with
+\[
+ |W|=\lfloor\rho M\rfloor,\qquad |W_0|=\lfloor\rho M(1-p)^{T-1}\rfloor.
+\]
+The compressed colours are $K\times W\times U$, of size $m|W|q$, whereas the $J$ original blocks use $Jq=mMq$ secondary labels in total. Throughout, $m,Q,p,\beta$ are fixed while $M$ becomes large, and all estimates are independent of $q$.
+
+Mark each element of $K\times\ker S$ independently with probability $p$. Independently reserve each pair $(h,z)$ with probability $\alpha$, simultaneously for all short vectors $c$. Write $\Sigma c=\sum_i c_i$. At an unreserved state, a mark at $(h,C_a(z))$, where $a=(i,d)$, proposes the colour
+\[
+ (h,f_a(z),\Sigma_{k\ne i}c_k).
+\]
+Proposals are recorded also outside $W$ and at reserved points, though such proposals need not be used. This special form leaves one short coordinate free; it will be useful for arrivals from other rows.
+
+\subsection{Ordinary allocation}
+The first hypergraph has point vertices $(h,z)$ and line vertices $(h,a,\ell_a(z),w)$, $w\in W_0$. The potential edge indexed by $(h,z,w)$ consists of its point and the $r$ associated line vertices. A point is live if it is unreserved and has no proposal. A line vertex is live if the following marks are all absent:
+\[
+ (h,C_a(z)),\qquad (h,C_{ab}(z,w))\quad(b\text{ in a row different from }a).
+\]
+This condition is constant along its line. Eligible edges have all vertices live. Apply the offer procedure of Section~\ref{sec:matching}. At a matched point assign $(h,w,\Sigma c)$ using its accepted edge. At an unreserved point with proposals use the first direction in a fixed order, provided its target lies in $W$. All other unreserved points receive a fixed default colour.
+\begin{lemma}\label{lem:first}
+For every $\xi>0$, a fixed number $s_0N_0$ of offers suffices, for all large $M$, to leave at most $\xi N_0$ initially live points unmatched in expectation. For any fixed incoming row, the expected fraction of points which are unreserved but neither matched nor assigned a valid proposal from a different row is at most
+\[
+ \xi+Tp+rp(1-|W|/M).
+\]
+\end{lemma}
+\begin{proof}
+The hypergraph is linear: two line vertices of different directions determine their common point if it exists, and any two edges through a point have distinct targets. The potential degrees are $|W_0|$ at a point and $M$ on a line, and both the vertex count and padded list size have the bounds required in Section~\ref{sec:matching}, with $N=N_0$ and $B=1+r$. Put $b_0=\binom m2T^2$. At a regular pair the complete test involves $r+b_0$ different marks. Conditional on a live point with $Sz\ne0$, the additional $b_0$ marks must be absent, with probability $(1-p)^{b_0}$, for each regular target. Their indices for distinct targets differ in $B$-value. Thus the conditional degree has mean $D_0+O(1)$ and mean-square error $O(M)$ about
+\[
+ D_0=\rho M(1-p)^{b_0+T-1}.
+\]
+At a live line with $w\ne f_a(z)$, the conditioned marks number $1+r-T$. For each regular point on it the conditional probability of eligibility is $\rho(1-p)^{r+b_0-(1+r-T)}=D_0/M$. The remaining mark indices vary injectively along the line by Lemma~\ref{lem:incidence}. For a given point and a fixed pair of types of index there is at most one other parameter with a coinciding index. Hence each indicator has nonzero covariance with only $O_r(1)$ others. Reservations are independent. The conditional degree estimate again follows from the variance observation. The points with $Sz=0$ and the lines with $w=f_a(z)$ comprise $O_r(N_0/M)$ exceptional vertices. Their contribution to the squared error is $O_r(N_0M)$. Lemma~\ref{lem:match} now proves the matching claim.
+
+For the last statement the unmatched live points contribute at most $\xi$; a proposal from the incoming row occurs with probability at most $Tp$ by a union bound. The expected fraction with any proposal outside $W$ is at most $rp(1-|W|/M)$, using uniformity of $f_a(z)$ for uniform $z$ and the mark probability $p$.
+\end{proof}
+
+\subsection{Recycling capacity with excluded actions}
+Let $\mathcal B$ be a table of certified actions, each of marginal probability $\beta$, with independent blocks but arbitrary dependence inside each block. It is independent of all marks, reservations and offers. These actions will not be counted as permitted arrivals. The second matching uses full states. For a reserved state $Y=(h,z,c)$, a nonzero $\kappa\in K$ and $w\in W$, the candidate colour is $(h+\kappa,w,\Sigma c)$. For each direction $a=(i,d)$ let
+\[
+ b=b_\kappa(a)=(i+\kappa/d,d),\qquad x_b=\frac{d}{\kappa}(w-f_a(z)).
+\]
+This is a fixed-point-free pairing of directions because the field has characteristic two. The associated line vertex is $(h,c,a,\ell_a(z),\kappa,w)$, declared live if
+\[
+ (h+\kappa,C_{ab}(z,w))\text{ is marked},\qquad (b,x_b,c_i)\in\mathcal B.
+\]
+The block inspected by this latter test is
+\[
+ \nu_a(Y,\kappa,w)=\left(i+\frac\kappa d,\frac{w-f_a(z)}\kappa\right).
+\]
+Both tests are constant along the line. The edge consists of $Y$ and all $r$ associated line vertices, with $Y$ live precisely when reserved. Run the offer procedure independently of the first sequence of offers, but with the \emph{same} marks. Assign the matched reserved states their candidate colours, and use the default elsewhere. Together the two allocations define a function $\Phi(Y,\mathcal B)$ for all tables and states using a single random seed (marks, reservations and both offer sequences).
+\begin{lemma}\label{lem:second}
+Given $\xi>0$, a fixed number $s_1N$ of offers leaves at most $\xi N$ reserved states unmatched in expectation, for all large $M$. For each state $Y$ there exists a set $\mathcal Q(Y)$ of blocks, determined by the seed alone, such that tables agreeing there give the same value of $\Phi(Y,\cdot)$ and $\E|\mathcal Q(Y)|\le C$, where $C$ and all thresholds are independent of $q$ and the laws inside the blocks.
+\end{lemma}
+\begin{proof}
+For a regular $(z,w)$, the $r/2$ distinct paired directions give $r/2$ distinct mark indices. The $r$ table blocks are distinct: the difference of the second coordinates for $a,g$ is $(\lambda_a-\lambda_g)Sz/\kappa\ne0$. Given a live point, eligibility thus has probability $p^{r/2}\beta^r$; given a live line vertex it has probability $\alpha p^{r/2-1}\beta^{r-1}$. The point and line potential degrees are $(m-1)|W|$ and $M$, respectively. Linearity follows as before by recovering the state from two distinct lines and the common $\kappa,w,h,c$. The vertex count is at most $(1+r(m-1))N$, and we can pad with $B=1+rm$.
+
+The choice of reservation probability equalizes the target degrees:
+\[
+ D_1=(m-1)\rho M p^{r/2}\beta^r=M\alpha p^{r/2-1}\beta^{r-1}.
+\]
+At a regular live point fix $\kappa$ and omit the at most $r$ irregular targets. The sum of their conditional means is $\rho M p^{r/2}\beta^r+O(1)$. Different targets have different mark $B$-values, and each block index of a fixed type varies injectively in $w$. Each indicator therefore shares random inputs with only $O_r(1)$ others. Sum the resulting squared-error bounds over the fixed $m-1$ choices of $\kappa$, using Cauchy--Schwarz, to obtain $O(M)$ about $D_1$.
+
+At a live line with $w\ne f_a(z)$, discard the at most $r$ irregular points. Conditioning fixes the one paired mark and the test in block $\nu_a$. The other marks, the other block tests, and reservations avoid these conditioned inputs. The remaining paired centres vary injectively along the line by Lemma~\ref{lem:incidence}; each $\nu_g$ for $g\ne a$ varies injectively by the formula for $f_g(z+A_ax)$. Reservations concern distinct points. As before the covariance graph has bounded degree, so the conditional squared error is $O(M)$ about $D_1$. The exceptional $O_r(N/M)$ vertices cost $O_r(NM)$ in total. Apply Lemma~\ref{lem:match}.
+
+Finally, the first matching and all unreserved assignments ignore the table. Each potential edge of the second matching inspects at most $r$ blocks determined before reading it. Lemma~\ref{lem:dependency}, with $a=r$, $k=r+1$, gives a set of expected size at most $C=r\sum_{l\ge1}s_1^l(r+1)^{l-1}/l!$ which determines the reserved assignment. The same bound works at every state, independently of the short alphabet.
+\end{proof}
+
+\section{Counting distinct arrivals}\label{sec:count}
+Let $\mathcal P$ be a permitted-action table disjoint from $\mathcal B$. Their joint law is independent of the seed; $\mathcal B$ satisfies the preceding assumptions. Freeze the tables temporarily and for $X\in\Omega$ define
+\[
+ \widehat U(X)=\{(d,\Phi(X+\Delta_a(x,s),\mathcal B)):
+             a=(i,d),\ (a,x,s)\in\mathcal P\}.
+\]
+To lower-bound the number of distinct pairs, keep only arrivals at (I) first-matched points, (II) unreserved points assigned a valid proposal from a row different from the incoming row, and (III) second-matched reserved points. A record consists of a permitted arrival and its resulting pair, with source specified. The key is that the three types of records compete for the same outputs in a controlled way.
+\begin{lemma}[Recovery and exclusion]\label{lem:recovery}
+Fix the output $(X,d,(h^*,w,s^*))$, where $X=(h_X,z_X,c_X)$, and put $j=(h^*-h_X)/d$, $b=(j,d)$. If a record of type I exists, it is unique and no other type occurs. Every record of type II or III is associated to a direction $a=(i,d_a)$ in a row $i\ne j$, requires the mark $(h^*,C_{ab}(z_X,w))$, and for each such $a$ at most one of these records exists.
+\end{lemma}
+\begin{proof}
+For type I the incoming direction is necessarily $b$. The unique matched edge through $(h^*,b,\ell_b(z_X),w)$ determines the destination long coordinate, hence the long increment, and the short increment is $s^*-\Sigma c_X$. Its line eligibility forbids all the marks $(h^*,C_{ba}(z_X,w))$ in other rows, so it excludes types II and III once their mark requirement is shown.
+
+For type II take $a=(i,d_a)$ to be the selected proposing direction. The incoming direction is $b$ and the proposal can give the prescribed target only at long and short increments
+\[
+ x_b=\frac{w-f_a(z_X)}{\lambda_b-\lambda_a},\qquad
+ s_b=s^*-\sum_{k\ne i}(c_X)_k.
+\]
+These fix the record and require the stated mark by the definition of $C_{ab}$. The recovered action $(b,x_b,s_b)$ must be permitted.
+
+For type III let $a=(i,d)$ be the actual incoming direction. The matched colour uses $\kappa=h^*-h_X-id\ne0$, so that $b=b_\kappa(a)$. On the destination line $f_a$ and $C_{ab}$ equal their source values. Moreover the destination short coordinate in row $i$ is $c_i=s_b$. The line test therefore requires the same mark and certifies exactly the recovered action $(b,x_b,s_b)$ above. This action cannot be permitted, excluding a type II record with this $a$. The line vertex of the second matching is determined by $h=h_X+id$, $c$, $a$, $\ell_a(z_X)$, $\kappa,w$. Its accepted edge, if any, specifies the destination long coordinate. The actual short increment is $c_i-(c_X)_i$. Thus there is at most one type III record for $a$, completing the recovery argument.
+\end{proof}
+\begin{proposition}[Retention estimate]\label{prop:retain}
+With the choices of Lemmas~\ref{lem:first} and \ref{lem:second}, for a uniform source $X$ independent of the seed and tables,
+\[
+ \frac{\E|\widehat U(X)|}{rMq}\ge
+ \frac{\E|\mathcal P|}{rMq}-Tp-rp(1-\rho)-\binom r2p^2-2\xi-O_r(M^{-1}).
+\]
+\end{proposition}
+\begin{proof}
+There are $N|\mathcal P|$ potential permitted arrivals over all states. Each action translates the state space bijectively; using all actions to overcount the lost arrivals, Lemma~\ref{lem:first} bounds the expected unreserved loss divided by $NrMq$ by $\xi+Tp+rp(1-|W|/M)$. Lemma~\ref{lem:second} similarly bounds the loss at unmatched reserved points by $\xi$.
+
+At a regular output, if $l\ge2$ records remain, Lemma~\ref{lem:recovery} requires $l$ distinct marks, so the number $l-1$ of repeats is bounded by the number of pairs of present marks among at most $r$ independent marks. Its expectation is at most $\binom r2p^2$. This step does not assume independence of the actual records. Enlarge the output space to all $w\in\mathbb R_0$; it has $N TmMq=NrMq$ elements. At most a fraction $(r+1)/M$ is irregular and each has at most $r$ repeats. Subtract these losses and use $|W|/M\ge\rho-1/M$.
+\end{proof}
+The point of the second matching is now visible: its certification tests replace a potentially conflicting permitted record by an excluded one. The only remaining collision loss on regular outputs is quadratic in the marking probability.
+
+\section{From actions to a globally defined labelling}\label{sec:realize}
+We realize the construction on a product of graphs $H_\nu$, indexed by $\nu=(i,v)\in K\times\mathbb R_0$. Each graph carries labels $P_\nu,L_\nu$ as in Lemma~\ref{lem:compress}, with $u_\nu=u^*(P_\nu,L_\nu)\ge\tau Tq$. Choose independently a uniform $\theta_\nu\in\F^\times$ and a uniform bijection $\pi_{\nu,a}:[q]\to U$ for every $a\in\F$. At a word $x$ put
+\[
+ a_\nu=\theta_\nu P_\nu(x_\nu),\quad b_\nu=\pi_{\nu,a_\nu}(L_\nu(x_\nu)),\qquad P'(x)=\sum_\nu a_\nu.
+\]
+Define $z^{(\nu)}\in Z$ to have only its row $i$ possibly nonzero, equal there to $(a_\nu v,(ia_\nu+\zeta a_\nu^2)v)$. With an independent uniform shift $\omega\in\Omega$, set
+\[
+ X(x)=\omega+\sum_{\nu=(i,v)}(ia_\nu,z^{(\nu)},b_\nu e_i).
+\]
+For direction $a=(i,d)$ the action $(a,dv,s)$ in block $\nu=(i,v)$ is available when
+\[
+ s\in\{\pi_{\nu,a_\nu+d}(l)-b_\nu:l\in V_{d/\theta_\nu}(x_\nu)\}.
+\]
+For every action take two independent Bernoulli variables of parameters $\tau Tq/u_\nu$ and $\beta/(1-\tau)$, also independent across actions and of other random choices. Declare it permitted if available and the first variable succeeds, and certified if not permitted and the second succeeds. These are legitimate probabilities by the hypotheses of Lemma~\ref{lem:compress}. Denote the resulting tables at $x$ by $\mathcal P(x),\mathcal B(x)$ and use the single seed from Section~\ref{sec:allocate} to define
+\[
+ L'(x)=\Phi(X(x),\mathcal B(x)).
+\]
+All random choices are fixed once for the entire graph, so $(P',L')$ is a genuine vertex labelling, not a collection of unrelated local assignments.
+\begin{lemma}\label{lem:realize}
+Each permitted action $(a,dv,s)$ at $x$ is realized by a neighbour changing $P'$ by $d$ and $X$ by $\Delta_a(dv,s)$; the tables can change only in block $(i,v)$. For uniform $x$ independent of the choices, every action is permitted with probability $\tau$ and certified with probability $\beta$. The joint tables have independent blocks and are independent of the seed; $X$ is uniform independently of the tables and seed.
+\end{lemma}
+\begin{proof}
+Availability yields a neighbour in block $\nu$ changing $a_\nu$ by $d$ and $b_\nu$ by $s$. Since the characteristic is two, the change of the long entry is $(dv,(id+\zeta d^2)v)=(dv,\lambda_a dv)$, as required. All other blocks are untouched. Conditional on $x_\nu,\theta_\nu$ and the permutation at $a_\nu$, the permutation at $a_\nu+d$ is independent uniform; hence the availability probability is $|V_{d/\theta_\nu}(x_\nu)|/q$. Averaging over the nonzero scale and the vertex gives $u_\nu/(Tq)$. Thinning and certification give the claimed marginal probabilities. Block independence follows from the product input distribution and independent local choices. The uniform shift makes the state uniform even after conditioning on the tables and seed.
+\end{proof}
+\begin{lemma}[Cost of table changes]\label{lem:cost}
+The expected retained count of the true product labelling satisfies
+\[
+ \E u^*(P',L')\ge\E|\widehat U(X)|-TqC,
+\]
+where the frozen tables at the source are used in $\widehat U$ and $C$ is the constant of Lemma~\ref{lem:second}.
+\end{lemma}
+\begin{proof}
+For every permitted action choose a realizing neighbour. Its actual secondary label agrees with that computed using the source table whenever the changed block $\nu$ is not in $\mathcal Q(X+\Delta_a(x,s))$. Count exceptions over all actions, not just permitted ones. Conditional on all choices except the shift, each translated state is uniform, and there are $Tq$ actions in each block. Thus the mean number of exceptional actions is at most
+\[
+ \frac{Tq}{N}\sum_{Y\in\Omega}|\mathcal Q(Y)|.
+\]
+After averaging over the seed this is at most $TqC$. Each exceptional action can lose at most one distinct pair; distinct nonzero changes $d$ give distinct first labels at a fixed source. The assertion follows.
+\end{proof}
+\begin{proof}[Proof of Lemma~\ref{lem:compress}]
+Combining Proposition~\ref{prop:retain} and Lemmas~\ref{lem:realize}--\ref{lem:cost}, with $J=mM$, gives
+\[
+ \frac{\E u^*(P',L')}{JTq}\ge
+ \tau-Tp-rp(1-\rho)-\binom r2p^2-2\xi-O_r(M^{-1})-C/J.
+\]
+Fix $Q,\beta$, take $m>2$ a sufficiently large power of $Q$, and set
+\[
+ p=(m-1)^{-2},\qquad h=1-\rho=\frac{\beta}{m-1+\beta}.
+\]
+The first three losses sum to $O_Q(m^{-2})$, while $h$ is of order $m^{-1}$. Choose $m$ so their sum is less than $\sigma h/2$. Choose $2\xi<\sigma h/4$, then the offer counts and finally a sufficiently large extension field so the remaining errors total less than $\sigma h/4$. Every choice precedes the choice of $q$ and $\tau$; the dependence within each block of the certification table has no effect on the bounds. Let $J'=m|W|\le(1-h)J$. Some realization achieves the mean lower bound, which is the desired inequality.
+\end{proof}
+
+\section{From nearly full labels to complete covers}\label{sec:repair}
+A nearly full labelling only supplies an averaged partial cover. Simply selecting every missed vertex would be too expensive. The Cartesian product allows the missing set to be repaired using a smaller product, and the repair can be iterated to produce arbitrarily high powers of a small error parameter.
+
+For $S\subseteq V(B)$ let $g(B;S)$ be the minimum relative size of a vertex set whose closed neighbourhoods cover $S$ (centres may be outside $S$), and let $\pi_B(S)=|S|/v(B)$. Write $g(A,B;S)=g(A\sq B;V(A)\times S)$. Taking copies of a cover of $S$ gives $g(A,B;S)\le g(B;S)$. If $P$ has a labelling $C$ with $q$ possible labels, then
+\begin{equation}\label{eq:repair}
+ g(P\sq U,B;S)\le \frac{\pi_B(S)}q+\frac{e(C)}qg(U,B;S).
+\end{equation}
+Indeed, for a fixed label select its entire class in $P$ times $V(U)\times S$; for every vertex of $P$ missing this label among its neighbours, place a copy of an optimal residual cover in $U\sq B$. This covers all prescribed targets, and averaging the cost over labels gives \eqref{eq:repair}.
+
+For any designated subproduct $A$, write $t_A=1+\av(A)$ and retain the notation $E_2(A)$ for the sum of the factor second moments. Independence gives
+\[
+ \E d_A^2=\av(A)^2+\sum_i(\E d_i^2-(\E d_i)^2)\le\av(A)^2+E_2(A).
+\]
+Consider a parameter $D\ge1$ satisfying
+\begin{equation}\label{eq:group}
+ \av(G_i)\le D,\qquad E_2(C)\le D\av(C)\quad\text{for every subproduct }C\text{ with }\av(C)\ge D.
+\end{equation}
+A common maximum-degree bound $D$ suffices. So does $E_2(A)\le D^2$. A group with mean in $[b,b+D]$ for an integer $b\ge D$ then satisfies Lemma~\ref{lem:initial}, since its second moment is at most $4b^2+2Db\le6b^2$.
+\begin{proposition}[Quantitative suffix repair]\label{prop:suffix}
+For every $\epsilon>0$ and positive integer $k$ there exists $C_{\epsilon,k}$ such that, under \eqref{eq:group}, for every $B$ and $S\subseteq V(B)$,
+\[
+ g(A,B;S)\le \frac{1+\epsilon}{t_A}\pi_B(S)+C_{\epsilon,k}(D/t_A)^k g(B;S).
+\]
+\end{proposition}
+\begin{proof}
+Choose $0<\theta<1/8$ and $0<\eta\le\theta/2$ so that $(1+\epsilon/2)(1-4\theta)\ge1$, $6\eta(1+\epsilon)\le\epsilon\theta/2$ and $6\eta\le\theta^k$. Let $N$ come from Proposition~\ref{prop:labels}, and take $C_{\epsilon,k}=(N/\theta)^k$. Induct on the number of factors. If $\theta t_A\le ND$, the second term alone covers the elementary bound $g(B;S)$.
+
+Otherwise set $t=t_A$, $b=\lfloor(1-2\theta)t/N\rfloor\ge D$. Group successive factors until each group reaches mean $b$. Each overshoots by at most $D$, and
+\[
+ Nb\ge(1-3\theta)t,\qquad N(b+D)\le(1-\theta)t\le t-1.
+\]
+Thus there are $N$ groups, whose product $P$ admits the labelling of Proposition~\ref{prop:labels}. The unused factors form $U$ with $t_U\ge\theta t$. We have
+\[
+ q\ge(1-2\eta)Nb\ge(1-4\theta)t,\qquad e(C)/q\le3\eta/(1-2\eta)\le6\eta.
+\]
+Apply \eqref{eq:repair} and the inductive bound on $U$, which inherits \eqref{eq:group}. The resulting coefficients of $\pi_B(S)$ and $C_{\epsilon,k}(D/t)^k g(B;S)$ are respectively at most $(1+\epsilon/2)/t+6\eta(1+\epsilon)/(\theta t)\le(1+\epsilon)/t$ and $6\eta/\theta^k\le1$.
+\end{proof}
+
+\section{Domination and coding-theoretic consequences}\label{sec:consequences}
+The elementary dual bound used below is that any nonnegative vertex weight $w$ with $\sum_{x\in N[y]}w(x)\le1$ at every centre $y$ gives $g(H)\ge\E w$. Sum the inequalities over a dominating set to see this.
+\begin{proposition}\label{prop:quant}
+If all factor degrees are bounded by $\Delta\ge1$, then for every $\epsilon>0$ and positive integer $k$,
+\[
+ \frac{t_H}{t_H+\Delta}\le\D(H)\le1+\epsilon+C_{\epsilon,k}t_H(\Delta/t_H)^k.
+\]
+\end{proposition}
+\begin{proof}
+Neighbouring words have degrees differing by at most $\Delta$. Therefore $w(x)=(1+d_H(x)+\Delta)^{-1}$ is a feasible weight; Jensen's inequality gives the lower bound. For the upper bound take $A=H$ and $B=S$ a singleton in Proposition~\ref{prop:suffix}.
+\end{proof}
+Theorem~\ref{thm:main} follows by taking $k=2$ and letting $\epsilon$ decrease after the limit. Corollary~\ref{cor:fixed} follows from $\av(G)=2|E(G)|/v(G)$ and the corresponding formula for paths.
+
+\begin{proof}[Proof of Theorem~\ref{thm:codes}]
+The mixed Hamming graph $H=\square_iK_{q_i}$ is regular, giving $\D(H)\ge1$. If $D=0$ the assertion is immediate. Otherwise retain one complete factor of order $1+D$ as $B$, and let $A$ be the product of the others. Thus $t_A=t-D$ and $g(B)=1/(1+D)$. Apply Proposition~\ref{prop:suffix} with $S=V(B)$ and $k=2$:
+\[
+ \D(H)\le(1+\epsilon)\frac{t}{t-D}+C_{\epsilon,2}\frac{t}{1+D}\left(\frac D{t-D}\right)^2.
+\]
+The last term is $o(1)$ when $D/t\to0$. Let $\epsilon$ decrease to zero. For equal alphabets $D/t\le1/n$ uniformly in $q\ge2$; regularity identifies the normalized domination number with the covering density. This proves the covering part of Solov'eva's question in the asymptotic sense stated in the introduction.
+\end{proof}
+\begin{corollary}[Connected domination]\label{cor:connected}
+If the factors are connected and have a fixed common maximum-degree bound, then $t_H\gamma_c(H)/v(H)\to1$ uniformly as $\Lambda\to\infty$, where $\gamma_c$ requires the selected set to induce a connected subgraph. In particular $\gamma_c(G^{\square n})\sim\gamma(G^{\square n})$ for every fixed connected graph.
+\end{corollary}
+\begin{proof}
+For connected $A,B$, take a dominating set $Z$ of $A$ and a vertex $b$ of $B$. The union of $Z\times V(B)$ with $V(A)\times\{b\}$ is connected and dominating, so $g_c(A\sq B)\le g(A)+1/v(B)$ (the connecting-layer construction of \cite{Griggs}). Put $w=t_H^{2/3}$ and choose two disjoint groups of factors whose respective means first exceed $w$, at most $w+\Delta$ each. Let their product be $B$ and the rest $A$. Each group has order at least $1+w$, so $v(B)\ge(1+w)^2$, while $t_A\sim t_H$. Theorem~\ref{thm:main} gives $t_Hg_c(H)\le(t_H/t_A)\D(A)+t_H/(1+w)^2\to1$. The lower bound is ordinary domination; the singleton case is immediate.
+\end{proof}
+
+\section{Extremal behaviour when factor degrees grow}\label{sec:extreme}
+The mean degree alone is insufficient for arbitrary lists. A product can contain a substantial proportion of isolated words, or exceptionally efficient centres with many neighbours in a single coordinate. The two effects lead to different extremal laws. We now prove Theorem~\ref{thm:extreme}. In this section $t=1+\Lambda$ and $E_2(H)\le R\Lambda$.
+
+Both classes in the theorem are nonempty for every positive rational $\Lambda$: any nonnegative rational mean can be realized by taking a suitable number of factors $K_2$ and one disjoint union of edges and isolated vertices. These factors have degrees zero or one, and hence their second moments equal their means.
+
+\subsection{The upper envelope: the cost of low-degree words}
+Define $L_B(p)=\E\exp(-p d_B)$ and $U_B(p)=(1-p)L_B(p)$, for $0\le p\le1$. The first quantity is multiplicative under Cartesian products. We claim
+\begin{equation}\label{eq:laplace}
+ L_H(p)\le\exp\{-\Lambda(1-e^{-pR})/R\}.
+\end{equation}
+Indeed, $\sum_i\E[d_i e^{-ud_i}]\ge e^{-uR}\sum_i\E[d_i(1+u(R-d_i))]\ge\Lambda e^{-uR}$. Integration from zero to $p$ and the inequality $x\le e^{x-1}$ give \eqref{eq:laplace} by independence.
+
+Mark vertices of $B$ independently with probability $p$ and let $S$ be the set covered by the marks. A vertex is missed with probability $(1-p)^{1+d_B(x)}\le(1-p)e^{-pd_B(x)}$. Thus $\E g(B;S)\le p$, $\E\pi_B(V(B)\setminus S)\le U_B(p)$, and $g(B)\le p+U_B(p)$. Applying Proposition~\ref{prop:suffix} to the marked suffixes, then covering each remaining suffix by a copy of a minimum dominating set of $A$, gives, for $H=A\sq B$ with $A$ satisfying \eqref{eq:group},
+\begin{equation}\label{eq:markrepair}
+ g(H)\le\frac{1+\epsilon}{t_A}+C_{\epsilon,k}(D/t_A)^k p+pU_B(p)+U_A(p)U_B(p).
+\end{equation}
+Here and below $D$ may be a real parameter in \eqref{eq:group}.
+
+Put $K=t/R$, $D=\sqrt{Rt}$ and $p=\min(1,K/R)$. Since $E_2(H)\le D^2$, every subproduct satisfies \eqref{eq:group}. If $K\to\infty$ and $\av(B)\ge\theta t$ for a fixed $\theta>0$, then
+\begin{align}
+ tp(D/t)^6&\le K^{-1},\label{eq:small1}\\
+ tpU_B(p)&\le K^2e^{-\theta^2 K/2},\label{eq:small2}\\
+ tU_A(p)U_B(p)&\le t e^{-\Lambda/R}\exp(Ke^{-K}).\label{eq:small3}
+\end{align}
+For the first inequality use $tp\le K^2$ and $D/t=K^{-1/2}$. For the others it suffices to consider $p<1$, since otherwise the $U$ terms vanish. In that case $pR=K$; apply \eqref{eq:laplace} to $B$ with second-moment parameter $R/\theta$, and to $H$ with parameter $R$, using multiplicativity.
+
+If $K\to\infty$, choose $0<\theta<1/8$ and form $A$ by accumulating factors until its mean degree reaches $(1-2\theta)t$. The overshoot is at most $D=o(t)$, and the remaining product $B$ has mean at least $\theta t$. With $k=6$ and $\epsilon=\theta$, \eqref{eq:markrepair}--\eqref{eq:small3} imply
+\[
+ \D(H)\le\frac{1+\theta}{1-2\theta}+o_\theta(1)+te^{-\Lambda/R}\exp(Ke^{-K}).
+\]
+On dividing by $U(\Lambda,R)$ and then letting $\theta\downarrow0$, the upper relative limit is at most one. If $K$ remains bounded, then $R\to\infty$ and $e^{-\Lambda/R}$ stays bounded away from zero. Mark directly in $H$ with probability $R^{-1/2}$; \eqref{eq:laplace} gives
+\[
+ g(H)\le R^{-1/2}+e^{-\Lambda/R}\exp((\Lambda/R)e^{-\sqrt R})=(1+o(1))e^{-\Lambda/R}.
+\]
+By the subsequence principle these two cases yield the uniform bound $\D(H)\le(1+o(1))U(\Lambda,R)$.
+
+\subsection{The lower envelope: the benefit of high-degree letters}
+For $h>0$ call a word typical if its degree is at most $\Lambda+h$ and each of its letter degrees is at most $h$. Independence, Chebyshev's inequality and the union bound give
+\begin{equation}\label{eq:atypical}
+ \Prob(x\text{ atypical})\le 2E_2(H)/h^2.
+\end{equation}
+A centre with all letter degrees at most $h$ and adjacent or equal to a typical word has closed-neighbourhood size at most $t+2h$. A centre with any letter of degree greater than $h$ must change that particular letter to reach a typical word; a centre with two such letters cannot reach one at all.
+
+Define the nonnegative excess-neighbour-degree statistic
+\[
+ B(x)=\sum_i\sum_{y\sim x_i}(d_{G_i}(y)-1),\qquad \E B=E_2(H)-\Lambda.
+\]
+The identity follows by counting how often each letter appears as a neighbour. Every $y\in N_H[x]$ has $d_H(y)\le d_H(x)+B(x)$, so the weight $(1+d_H(x)+B(x))^{-1}$ is feasible in the dual bound of Section~\ref{sec:consequences}. Consequently, with $s=R-1$,
+\[
+ \D(H)\ge\frac{t}{t+\E B}\ge\frac1{1+s}.
+\]
+This has the desired relative asymptotic when $s\to\infty$. For bounded $s$, take $h=t^{3/4}$ and $c=\max(2,s)$. Give atypical words zero weight, and typical words weight
+\[
+ w(x)=\frac1{t+2h}\max\left(0,\frac2c-\frac{1+B(x)}{tc^2}\right).
+\]
+This weight is at most $1/(t+2h)$ because $c\ge2$, and at most $1/(1+B(x))$ by the tangent-line inequality $2/c-z/c^2\le1/z$ for $z>0$. A centre with no large letter covers total weight at most one. Any other centre reaching typical words has precisely one large letter, say of degree $d$; at most $d$ typical words can be reached, and each has $B(x)\ge d-1$. Thus feasibility holds for every centre. Averaging and applying \eqref{eq:atypical},
+\[
+ \D(H)\ge\frac{t}{t+2h}\left[\frac2c\left(1-\frac{2E_2(H)}{h^2}\right)-\frac{1+s\Lambda}{tc^2}\right]
+ =\frac2c-\frac{s}{c^2}+o(1)=f(s)+o(1).
+\]
+For bounded $s$ the error is uniform and $f(s)$ is bounded away from zero. Combining with the unbounded case gives the relative lower bound $(1-o(1))f(R-1)$.
+
+\subsection{Matching extremal constructions}
+For the maximum-degree class, fix $D\ge1$ and use $n\ge\Lambda/D$ identical factors whose fraction $a=\Lambda/(nD)$ of vertices lies in disjoint $(D+1)$-cliques, with all other vertices isolated. Rationality of $a$ permits the required finite order. The fraction of isolated words is $z_n=(1-a)^n$, and degrees are constant on components. The feasible weight $1/(1+d_H(x))$ contributes $z_n$ on the isolated part; Cauchy--Schwarz on the rest gives a further mean weight at least $(1-z_n)^2/t$. Letting $n\to\infty$ at fixed $\Lambda,D$ proves
+\[
+ \sup_{\mathcal C(\Lambda,D)}\D(H)\ge tz+(1-z)^2,\qquad z=e^{-\Lambda/D}.
+\]
+The relative discrepancy from $1+tz$ is at most $2/t$. For the moment class use $D=\lfloor R\rfloor$. If $\Lambda/R\ge2\log t$, both $U(\Lambda,D)$ and $U(\Lambda,R)$ equal $1+O(t^{-1})$. Otherwise $\Lambda/D-\Lambda/R\le2\Lambda/R^2\le8\log^2t/\Lambda=o(1)$, proving the equivalence of the two upper envelopes.
+
+For the lower envelope let $s=R-1$ and $\Lambda>2$. A star with $d$ leaves has mean degree $2d/(d+1)$ and excess second moment $d(d-1)/(d+1)\le d$. If $s\ge2$, use one star with $d=\lfloor s\Lambda\rfloor$ leaves and degree-zero-or-one factors to reach the exact mean. The star-centre slice dominates the product and has relative size $1/(d+1)$, giving $\D(H)\le(1+1/\Lambda)/s$. If $0\le s\le2$, use $d=\lfloor2\Lambda\rfloor$ and one factor with a rational fraction $a\in[0,s/2]$ of vertices in such stars, chosen with $s/2-a\le1/\Lambda$, and all remaining vertices isolated. Its excess moment is at most $ad\le s\Lambda$. Complete the mean with degree-zero-or-one factors. Use the centre slice over each star component, and in every isolated slice use an optimal cover of the remaining product. Its mean is $\Lambda-O(1)$, so Theorem~\ref{thm:main} yields
+\[
+ \D(H)\le a\frac{t}{d+1}+(1-a)(1+o(1))=1-s/4+o(1).
+\]
+The relative error is uniform since $f(s)\ge1/2$ here. This completes the proof of Theorem~\ref{thm:extreme}.
+
+\begin{corollary}[Sharp uniformity thresholds]\label{cor:threshold}
+As $\Lambda\to\infty$, convergence to one is uniform over $\mathcal C(\Lambda,D)$ if and only if $\Lambda/D-\log(1+\Lambda)\to+\infty$; it is uniform over $\mathcal M(\Lambda,R)$ if and only if $R\to1$.
+\end{corollary}
+\begin{proof}
+In the first class the upper envelope tends to one precisely under the stated logarithmic condition, which also gives $D/t\to0$ and thus the lower bound of Proposition~\ref{prop:quant}. In the second class the lower envelope tends to one only when $R\to1$, and then both envelopes tend to one.
+\end{proof}
+
+\section{A factorwise expansion criterion}\label{sec:criterion}
+The extremal laws distinguish isolated or low-degree words from the advantage of centres with extremely high-degree letters. We next characterize when neither phenomenon changes the leading term. For the rest of this section put $t=t_H$, $H_\delta=A_H((1+\delta)t)$.
+\begin{lemma}[Lower bound by fibre counting]\label{lem:fibre}
+For every $\delta>0$,
+\[
+ (1+\delta)\D(H)\ge1-H_\delta-\frac{8E_2(H)}{\delta^2t^2}.
+\]
+\end{lemma}
+\begin{proof}
+Take $h=\delta t/2$ in \eqref{eq:atypical} and put $r=t+2h$. A centre without large letters covers at most $r$ typical words, and one with at least two covers none. Partition the other centres of a minimum cover according to the position $i$ of their unique large letter and the fixed tuple of their other letters. In such a fibre the large letters form a subset $S$ of $V(G_i)$ and all covered typical words have their $i$th letter in $N_{G_i}(S)$. Their number is at most $r|S|+v(G_i)a_i(r)$. Summing over fibres and coordinates, the total excess above $r\gamma(H)$ is at most $v(H)H_\delta$. Substitution of \eqref{eq:atypical} gives the assertion.
+\end{proof}
+
+\begin{lemma}[Exploiting expansion before covering the residual product]\label{lem:expand}
+Given a product $A$ and $r,M>0$, there exist $0\le q\le\exp(-\min(M,A_A(r)))$ and a product $A'$ with
+\[
+ E_2(A')\le2E_2(A),\qquad \av(A')\ge\av(A)-4\sqrt{(M+1)E_2(A)},
+\]
+such that for every suffix graph $B$ and subset $S\subseteq V(B)$,
+\[
+ g(A,B;S)\le(1-q)/r+qg(A',B;S).
+\]
+\end{lemma}
+\begin{proof}
+In each factor choose a maximizing set $S_i$ for $a_i(r)$ and let $U_i=N_{G_i}(S_i)$, $p_i=|U_i|/v(G_i)$. Then $p_i\ge a_i(r)$ and $|S_i|/v(G_i)\le p_i/r$. Process the factors in any order, stopping when the sum of the processed $p_i$ reaches $M$ or the list ends. This sum belongs to $[\min(M,A_A(r)),M+1]$. The fraction $q=\prod_i(1-p_i)$ of words avoiding all processed neighbourhoods has the claimed bound. Cover words whose first hit is at position $i$ by taking centres with earlier letters outside the corresponding $U_j$, and the $i$th letter in $S_i$. Allow every suffix. The combined relative cost is at most $r^{-1}\sum_i p_i\prod_{j<i}(1-p_j)=(1-q)/r$.
+
+If $q=0$, take $A'=A$. Otherwise remove the processed $U_i$ from the factors. For a graph of mean $\mu$ and second moment $e$, deleting a fraction $p\le1/2$ of vertices leaves an induced graph of mean at least $\mu-2\sqrt{pe}$ and second moment at most $2e$: the lost degree sum is at most twice the original degree sum on the deleted vertices, to which Cauchy--Schwarz applies. For $p>1/2$ use the edgeless graph on the remaining vertices, whose mean is at least $\mu-4\sqrt{pe}$ since $\mu\le\sqrt e$. Thus in every case the loss is bounded by $4\sqrt{pe}$. The residual product has relative order $q$ and its total loss of mean is at most $4\sum_i\sqrt{p_i e_i}\le4\sqrt{(M+1)E_2(A)}$. Covering this product with the prescribed suffixes incurs the remaining cost $qg(A',B;S)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:criterion}]
+Let $R=E_2(H)/\Lambda$, $K=t/R$, $D=\sqrt{Rt}$ and $p=\min(1,K/R)$ as before. The moment hypothesis gives $K\to\infty$, $D=o(t)$, $E_2(H)=o(t^2)$ and $te^{-\Lambda/R}=o(1)$. Fix $\delta>0$ and set $r=(1+\delta)t$. We show the sharper upper estimate
+\begin{equation}\label{eq:save}
+ \D(H)\le1-\frac{\delta}{1+\delta}(1-e^{-H_\delta})+o(1).
+\end{equation}
+Choose fixed $M>0$, an integer $l\ge2$, and $0<\theta<1/16$ with $4l\theta\le1$. Accumulate $l$ disjoint groups of factors, each of mean between $\theta t$ and $\theta t+D\le2\theta t$ for large $t$. Use a group with smallest contribution to $A_H(r)$ as $B$, leaving $A$ with $A_A(r)\ge(1-1/l)H_\delta$ and $t_A\ge(1-2\theta)t$. Apply Lemma~\ref{lem:expand} to $A$. Its residual $A'$ satisfies $t_{A'}\ge(1-3\theta)t$ eventually, since $E_2(A)\le D^2=o(t^2)$, and $E_2(A')\le2D^2$.
+
+Mark the suffix graph $B$ with probability $p$ and call its covered set $S$. Lemma~\ref{lem:expand} followed by Proposition~\ref{prop:suffix} with parameters $2D$, $k=6$, $\epsilon=\theta$ gives
+\[
+ t\E g(A,B;S)\le \frac{1-q}{1+\delta}+q\frac{1+\theta}{1-3\theta}+t C_{\theta,6}\left(\frac{2D}{(1-3\theta)t}\right)^6p.
+\]
+The last term is $o(1)$ by \eqref{eq:small1}. For missed suffixes cover copies of the original $A$; the additional normalized cost is at most $tpU_B(p)+tU_A(p)U_B(p)=o(1)$ by \eqref{eq:small2}--\eqref{eq:small3}. Since
+\[
+ q\le e^{-\min(M,(1-1/l)H_\delta)}\le e^{-H_\delta}+e^{-M}+M/l,
+\]
+the upper bound differs from the right side of \eqref{eq:save} by at most $8\theta+e^{-M}+M/l+o(1)$. First fix $M$ large, then $l$ large and $\theta$ small; this proves \eqref{eq:save} in the limiting sense. If $\D(H)\to1$, this bound forces $H_\delta\to0$. Conversely, if every $H_\delta\to0$, Lemma~\ref{lem:fibre} gives $\liminf\D(H)\ge1/(1+\delta)$ for each $\delta>0$, while \eqref{eq:save} gives $\limsup\D(H)\le1$. Let $\delta\downarrow0$.
+\end{proof}
+
+\section{Changing connected factors: sharpness and the need for expansion data}\label{sec:examples}
+The following examples illustrate why one cannot replace the fixed graph hypothesis by mere connectedness, or characterize convergence using only local degree statistics.
+\begin{proposition}\label{prop:starpath}
+Fix $a,c>0$. Choose integers $m\sim2an$ and $N\sim nm/c$. Let $T_n$ be the tree obtained by joining the centre of a star on $m$ vertices to an endpoint of a disjoint path on $N-m$ vertices. Its degree second moments stay bounded, but
+\[
+ \D(T_n^{\square n})\longrightarrow e^{-c}+(1-e^{-c})\min(1,1/a).
+\]
+\end{proposition}
+\begin{proof}
+The distinguished centre has degree $m$ and all other degrees are at most two. The mean is $2-2/N$ and the second moment is at most $4+m^2/N=O_{a,c}(1)$. Thus $t\sim2n$ and $E_2=O(n)$. The probability $J$ that some letter is adjacent to the distinguished centre tends to $1-e^{-c}$, since there are $m$ adjacent letters. Give typical words (with threshold $h=t^{3/4}$) weight $1/(t+2h)$ outside $J$ and $\min(1/(t+2h),1/m)$ on $J$, and give atypical words zero. A centre without a large letter covers total weight at most one; a centre with a large letter reaching any typical word reaches at most $m$ such words, all in $J$. The dual bound and \eqref{eq:atypical} give the claimed lower limit. If $a\le1$, the upper envelope of Theorem~\ref{thm:extreme} gives at most one. If $a>1$, cover words containing a star letter by selecting the distinguished centre at the first star position, and cover the remaining path power separately. The relative cost is at most
+\[
+ \frac{1-(1-m/N)^n}{m}+(1-m/N)^n g(P_{N-m}^{\square n}).
+\]
+Theorem~\ref{thm:main} makes the last domination fraction asymptotic to $1/(2n)$, proving the desired upper limit.
+\end{proof}
+The slack $\delta>0$ in Theorem~\ref{thm:criterion} is essential. In the same tree construction choose $m=\lceil2n+2\sqrt n\rceil$ and $N=\lceil\sqrt n\,m\rceil$. Here $t\sim2n$, $E_2=O(n^{3/2})$, and the moment hypothesis holds. For every fixed $\delta>0$ the maximum letter degree is eventually below $(1+\delta)t$, so $H_\delta=0$ and the normalized domination number tends to one. Yet using the distinguished centre as a singleton in the expansion functional gives $H_0\ge n(m-t)/N\to1$.
+
+\begin{proposition}[Degree data do not determine the limit]\label{prop:data}
+For $1<a<2$ and $c>0$ there are connected graphs $G_n,G'_n$ with identical degree sequences, identical counts of edges of each pair of endpoint degrees, and identical joint distributions of a vertex degree and the largest degree of its neighbours, for which
+\[
+ \D(G_n^{\square n})\to1,\qquad \D((G'_n)^{\square n})\to e^{-c}+(1-e^{-c})/a.
+\]
+\end{proposition}
+\begin{proof}
+Choose an even $k\sim\sqrt n$, an integer $l\sim an$ and $N\sim nkl/c$. Both graphs have $k$ hubs, one vertex $z$ adjacent to all hubs, two sets of $l$ vertices, and $kl$ leaves. Attach a path at $z$ to bring the order to $N$. Divide the hubs into two equal groups. In $G_n$ each group is complete to its own $l$-set and each hub has $l$ private leaves. In $G'_n$ the first group is complete to both sets and each hub of the second group has $2l$ private leaves. All other edges are the same. The hubs have degree $2l+1$, set vertices have degree $k/2$, and $z$ has degree $k+1$. Both graphs have $kl$ hub--set and $kl$ hub--leaf edges. For large $n$, the largest neighbour degree at hubs is $k+1$, and at $z$, leaves and set vertices it is $2l+1$; on the path it is unchanged. This verifies the data assertions.
+
+Both means tend to two and the second moments are $O(1+(kl^2+lk^2)/N)=O(1)$, so the moment hypothesis holds for their powers. For $G_n$ and $r=(1+\delta)t$, a maximizing set for $a_i(r)$ can be chosen to contain only hubs: removing any vertex of degree at most $r$ cannot decrease the objective. A set of $u$ hubs has at most $2l+1+lu$ neighbours, so $H_\delta\le n(2l+1)/N=o(1)$ because $l<t$ eventually. The criterion proves its limit.
+
+For $G'_n$ the probability of a private-leaf letter tends to $1-e^{-c}$, whereas the probability of any letter in the two sets or at $z$ is at most $n(2l+1)/N=o(1)$. Thus the probability of a letter adjacent to a hub tends to $1-e^{-c}$. The dual argument of Proposition~\ref{prop:starpath}, now with $2l+1$ in place of $m$, yields the lower limit. Cover words with private leaves by selecting a second-group hub at the first such position, with earlier letters restricted to nonleaves. Their total cost is at most $[1-(1-kl/N)^n]/(2l)$. The residual induced graph after deleting the private leaves still has mean tending to two and bounded second moment. The upper envelope of Theorem~\ref{thm:extreme} bounds the domination fraction of its power by $(1+o(1))/(2n)$. Adding the costs with their respective masses proves the upper limit.
+\end{proof}
+
+\begin{proposition}\label{prop:cliquepath}
+Let $G_m$ be the graph obtained by joining a clique on $m$ vertices to an endpoint of a path on $m$ vertices by a single edge. For $H=G_m^{\square n}$, as $m,n\to\infty$ independently,
+\[
+ \D(H)=1+\frac{t_H}{(2n+1)2^n}+o(1),\qquad t_H=1+n(m+1)/2.
+\]
+\end{proposition}
+\begin{proof}
+The degree mean follows by counting edges. The number $Z$ of clique letters in a uniform word is binomial $(n,1/2)$. Words with $|Z-n/2|\le n^{2/3}$ have mass $1-o(1)$; centres reaching them have degree at most $(n/2+n^{2/3}+1)m+2n$, so this region costs normalized mass at least $1-o(1)$. Centres reaching all-path words have at most one clique letter and cannot reach the preceding region for large $n$. Each covers at most $2n+1$ all-path words (at most one if it has a clique letter). This gives the additional lower bound $t_H/((2n+1)2^n)$.
+
+For the upper bound partition by the clique positions and fix the path letters. On the parts with $j=Z\ge n/3$, Theorem~\ref{thm:codes} supplies relative cost $(1+o(1))/(1+j(m-1))$, uniformly. After multiplication by $t_H$ the average is at most $1+o(1)$, by concentration of $Z$ and boundedness of the ratio on these parts. For $1\le j<n/3$ use a single fixed clique letter in one coordinate, at cost $1/m$; the normalized contribution is $o(1)$ since $\Prob(Z<n/3)\le2^{n/3}(3/4)^n$ and $t_H/m=O(n)$. For the all-path part label vertices by $\sum_{i=1}^n ix_i\pmod{2n+1}$ using consecutive path indices. Every word with no endpoint letters has all residues in its closed neighbourhood, so a smallest label class and all words having endpoint letters give relative cost at most $1/(2n+1)+2n/m$. The endpoint correction contributes $O(n^2/2^n)=o(1)$ after normalization. Combining the parts proves the formula.
+\end{proof}
+For these graphs $H_\delta=0$ eventually for every $\delta>0$, since $m/t_H\to0$. Nevertheless the normalized domination number tends to $1+c$ when $m\sim4c2^n$, and diverges when $m/2^n\to\infty$. The moment hypothesis of the expansion criterion fails in both cases: $E_2(H)\sim nm^2/2$, so $\Lambda^2/E_2(H)\sim n/2$, whereas $\log t_H\ge n\log2$ eventually. This explains the separate role of the low-degree-tail condition.
+
+\section{Discussion}
+The proof replaces the search for an exact global covering code by a stable compression of local neighbourhood information. Its decisive feature is the difference in scales between a first-order reduction in colour capacity and a second-order loss from collisions. The finite-field construction provides a geometry for routing coordinate changes, while the offer process produces a coupled allocation whose sensitivity to a changed block is uniformly bounded in expectation. Neither ingredient alone gives an optimal cover: the former controls collisions and the latter makes the state-dependent allocation compatible with the graph. Suffix repair then turns averaged local efficiency into domination of every vertex.
+
+The coding-theoretic consequence is independent of the existence of finite-field operations on the original alphabet. In particular, the field used in the auxiliary allocation is unrelated to the cardinality $q$ of the Hamming alphabet. This is what makes the compression principle useful for non-prime-power and mixed alphabets. It would be interesting to understand whether related low-loss compression mechanisms exist for balls of larger fixed radii, where several coordinates can change simultaneously. No assertion about that problem or about asymptotically optimal disjoint ball packings is made here.
+
+\section*{Acknowledgements and verification status}
+This editorial manuscript is based on the supplied preprint \emph{Asymptotic domination in Cartesian products of graphs}. Its mathematical results and the central compression argument are retained, with a reorganized exposition and emphasis on the coding-theoretic implications. The original preprint reports a Lean~4 formalization of its main results. The source files for that formalization were not supplied for the present editorial revision; we do not claim an independent formal-verification run of this manuscript. The authors should confirm the final author list, acknowledge their respective contributions and document the role of AI assistance before submission.
+
+\begin{thebibliography}{99}
+\bibitem{AY} N. Alon and R. Yuster, On a hypergraph matching problem, \emph{Graphs Combin.} \textbf{21} (2005), 377--384. \href{https://doi.org/10.1007/s00373-005-0628-x}{doi:10.1007/s00373-005-0628-x}.
+\bibitem{BL} A. Blokhuis and C. W. H. Lam, More coverings by rook domains, \emph{J. Combin. Theory Ser. A} \textbf{36} (1984), 240--244. \href{https://doi.org/10.1016/0097-3165(84)90010-4}{doi:10.1016/0097-3165(84)90010-4}.
+\bibitem{CKTV} B. Chen, J. H. Kim, M. Tait and J. Verstraete, On coupon colorings of graphs, \emph{Discrete Appl. Math.} \textbf{193} (2015), 94--101. \href{https://arxiv.org/abs/1404.6278}{arXiv:1404.6278}.
+\bibitem{Etzion} T. Etzion, Steiner systems over mixed alphabet and related designs, preprint (2025), \href{https://arxiv.org/abs/2506.23860v1}{arXiv:2506.23860v1}.
+\bibitem{FR} P. Francis and D. Rajendraprasad, On domatic and total domatic numbers of Cartesian products of graphs, \emph{Bull. Malays. Math. Sci. Soc.} \textbf{46} (2023), 114. \href{https://doi.org/10.1007/s40840-023-01504-3}{doi:10.1007/s40840-023-01504-3}.
+\bibitem{Goncalves} D. Gon\c{c}alves, A. Pinlou, M. Rao and S. Thomass\'e, The domination number of grids, \emph{SIAM J. Discrete Math.} \textbf{25} (2011), 1443--1453. \href{https://doi.org/10.1137/11082574}{doi:10.1137/11082574}.
+\bibitem{Griggs} J. R. Griggs, Spanning trees and domination in hypercubes, \emph{Integers} \textbf{21A} (2021), A13. \url{https://zenodo.org/records/10687821/files/graham13.pdf}.
+\bibitem{Hamming} R. W. Hamming, Error detecting and error correcting codes, \emph{Bell System Tech. J.} \textbf{29} (1950), 147--160. \href{https://doi.org/10.1002/j.1538-7305.1950.tb00463.x}{doi:10.1002/j.1538-7305.1950.tb00463.x}.
+\bibitem{KP} G. A. Kabatiansky and V. I. Panchenko, Unit sphere packings and coverings of the Hamming space, \emph{Problems Inform. Transmission} \textbf{24} (1988), 261--272. \url{https://www.mathnet.ru/eng/ppi717}.
+\bibitem{KS} S. Klav\v{z}ar and N. Seifter, Dominating Cartesian products of cycles, \emph{Discrete Appl. Math.} \textbf{59} (1995), 129--136. \href{https://doi.org/10.1016/0166-218X(93)E0167-W}{doi:10.1016/0166-218X(93)E0167-W}.
+\bibitem{KSV} M. Krivelevich, B. Sudakov and V. H. Vu, Covering codes with improved density, \emph{IEEE Trans. Inform. Theory} \textbf{49} (2003), 1812--1815. \href{https://doi.org/10.1109/TIT.2003.813490}{doi:10.1109/TIT.2003.813490}.
+\bibitem{Lindstrom} B. Lindstr\"om, Group partitions and mixed perfect codes, \emph{Canad. Math. Bull.} \textbf{18} (1975), 57--60. \href{https://doi.org/10.4153/cmb-1975-011-2}{doi:10.4153/cmb-1975-011-2}.
+\bibitem{Shapiro} A. Shapiro, A note on the asymptotic least density of covering codes in $[q]^n$, preprint (2026), \href{https://arxiv.org/abs/2605.19094v1}{arXiv:2605.19094v1}.
+\bibitem{Soloveva} F. I. Solov'eva, Perfect codes and related problems (introduction lecture), in \emph{Perfect Codes and Related Topics (Open Problems)}, KTH, Stockholm, December 4--5, 2009, PDF p.~12, Section~1, Problem~1. \url{https://web.archive.org/web/20250828064553id_/https://people.kth.se/~olohed/Openproblemsalll.pdf}.
+\end{thebibliography}
+\end{document}
